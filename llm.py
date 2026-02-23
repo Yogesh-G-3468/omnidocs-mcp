@@ -1,13 +1,19 @@
 import os
-from google import genai
-from google.genai import types
 from dotenv import load_dotenv
 
 load_dotenv()
 
 # We only initialize if the API key exists, otherwise we fallback
 api_key = os.environ.get("GEMINI_API_KEY")
-client = genai.Client(api_key=api_key) if api_key else None
+model_name = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+client = None
+
+if api_key:
+    try:
+        from google import genai
+        client = genai.Client(api_key=api_key)
+    except ImportError:
+        pass
 
 async def summarize_markdown(markdown_content: str, max_chars: int = 24000) -> str:
     """
@@ -40,7 +46,7 @@ async def summarize_markdown(markdown_content: str, max_chars: int = 24000) -> s
     
     try:
         response = await client.aio.models.generate_content(
-            model='gemini-2.5-flash',
+            model=model_name,
             contents=prompt,
         )
         return response.text

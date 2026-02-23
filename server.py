@@ -20,6 +20,38 @@ except FileNotFoundError:
     REGISTRY = {}
     console.print("[warning]libraries.yaml not found. Library registry is empty.[/warning]")
 
+def extract_section(markdown: str, section: str) -> str:
+    """Extract a specific section by its heading from a Markdown document."""
+    lines = markdown.splitlines(keepends=True)
+    output = []
+    in_section = False
+    section_level = 0
+    target_header = section.lower()
+    
+    for line in lines:
+        if line.startswith("#"):
+            parts = line.split(" ", 1)
+            if len(parts) == 2 and set(parts[0]) == {"#"}:
+                level = len(parts[0])
+                title = parts[1].strip().lower()
+                
+                if not in_section:
+                    if target_header in title:
+                        in_section = True
+                        section_level = level
+                        output.append(line)
+                else:
+                    if level <= section_level:
+                        break
+                    output.append(line)
+        elif in_section:
+            output.append(line)
+            
+    if not output:
+        return f"> Warning: Section '{section}' not found. Returning full page...\n\n" + markdown
+        
+    return "".join(output)
+
 @mcp.tool()
 async def get_library_docs(library: str, force_refresh: bool = False) -> str:
     """
@@ -148,10 +180,11 @@ async def get_library_index(library: str) -> str:
     return await fetch_html_index(docs_url)
 
 @mcp.tool()
-async def get_library_page(library: str, target_path: str, force_refresh: bool = False) -> str:
+async def get_library_page(library: str, target_path: str, force_refresh: bool = False, section: str = None) -> str:
     """
     Fetch a specific deeply-nested page from a library using its path.
     Example: get_library_page("react", "/learn/managing-state")
+    Optionally, provide a 'section' parameter to extract ONLY that specific Markdown heading (e.g. "Usage").
     """
     if library not in REGISTRY:
         return f"Error: Library '{library}' not found."
@@ -175,6 +208,9 @@ async def get_library_page(library: str, target_path: str, force_refresh: bool =
     
     if not markdown_content.startswith("Error"):
         cache.set_cached(cache_key, markdown_content, ttl_hours)
+        
+    if section and not markdown_content.startswith("Error"):
+        return extract_section(markdown_content, section)
         
     return markdown_content
 

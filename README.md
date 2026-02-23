@@ -21,11 +21,12 @@ Stop hallucinating code for outdated framework versions. Let OmniDocs fetch the 
    ```
 
 2. **Configure Environment**
-   Create a `.env` file for intelligent Markdown compression:
+   Create a `.env` file for intelligent Markdown compression and specify your model (optional):
    ```env
    GEMINI_API_KEY=your_genai_api_key_here
+   GEMINI_MODEL=gemini-2.5-pro # optionally change the model, defaults to gemini-2.5-flash
    ```
-   *(Note: If no key is provided, the server gracefully degrades to basic string truncation instead of crashing).*
+   *(Note: If no API key is provided, the server gracefully disables LLM support and falls back to fast string truncation instead of crashing).*
 
 3. **Seed your Libraries (Optional)**
    OmniDocs stores your tracked libraries in `libraries.yaml`. You can auto-fill this by running the server tool `auto_import_from_manifest` against your project, or manually insert overrides:
@@ -61,7 +62,7 @@ To connect OmniDocs to your MCP-compatible client, add this configuration block 
 Once connected, your AI gains the following native tools:
 
 - `get_library_index(library)`: Extracts a full Table of Contents from a library's homepage.
-- `get_library_page(library, target_path)`: The "Sniper". Downloads a specific tutorial or guide and perfectly converts the HTML to Markdown.
+- `get_library_page(library, target_path, section=None)`: The "Sniper". Downloads a specific tutorial or guide and perfectly converts the HTML to Markdown. Optionally accepts a `section` (e.g., "Usage") to extract ONLY that specific heading to save tokens.
 - `get_library_docs(library)`: Fetches a broad documentation snapshot.
 - `get_changelog(library)`: Fetches recent release notes so the AI knows about breaking changes.
 - `auto_import_from_manifest(manifest_path)`: Analyzes your `package.json` to self-populate the OmniDocs library registry.
