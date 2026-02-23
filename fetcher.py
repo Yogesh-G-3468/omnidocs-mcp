@@ -53,12 +53,8 @@ async def fetch_as_markdown(url: str) -> str:
         strip=['a', 'img']
     )
     
-    # Clean up excess whitespace/newlines and hard cap at 12,000 characters
+    # Clean up excess whitespace/newlines
     clean_markdown = "\n".join(line for line in markdown_content.splitlines() if line.strip())
-    
-    if len(clean_markdown) > 12000:
-        import llm
-        clean_markdown = await llm.summarize_markdown(clean_markdown, max_chars=12000)
         
     return clean_markdown
 

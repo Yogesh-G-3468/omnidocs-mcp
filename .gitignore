@@ -7,3 +7,4 @@ venv/
 .vscode/
 libraries.yaml
 demo_package.json
+.cache/

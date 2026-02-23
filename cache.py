@@ -23,3 +23,12 @@ def set_cached(key: str, value: str, ttl_hours: int):
 def invalidate(key: str):
     """Remove a value from the cache by key."""
     cache.delete(key)
+
+def is_indexed(library: str) -> bool:
+    """Helper to check if a library's chunks are already in the vector store."""
+    try:
+        from vector_store import get_or_create_collection
+        collection = get_or_create_collection(library)
+        return collection.count() > 0
+    except Exception:
+        return False
