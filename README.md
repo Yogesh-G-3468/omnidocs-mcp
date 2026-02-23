@@ -1,4 +1,4 @@
-# OmniDocs MCP (formerly docs-context-server)
+# OmniDocs MCP
 
 **OmniDocs MCP** is an intelligent Model Context Protocol (MCP) server that empowers AI agents to instantly search, index, summarize, and inject live framework documentation directly into their context window.
 
